@@ -1,0 +1,9 @@
+{
+  "name": "YUBARAJ OFFICE",
+  "short_name": "YUBARAJ",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#123b68",
+  "icons": []
+}
