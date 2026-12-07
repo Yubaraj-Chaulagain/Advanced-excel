@@ -1,7 +1,8 @@
-name: Build YUBARAJ OFFICE APK
+name: Build YUBARAJ OFFICE Android APK
 
 on:
   workflow_dispatch:
+
   push:
     branches:
       - main
@@ -9,62 +10,129 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: yubaraj-office-apk
+  cancel-in-progress: false
+
 jobs:
   build:
     name: Build Android APK
     runs-on: ubuntu-latest
 
     steps:
+
+      # 1. Checkout Repository
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # 2. Find App Folder
+      - name: Locate App Folder
+        id: locate
+        shell: bash
+        run: |
+          if [ -f "package.json" ]; then
+            echo "app_dir=." >> "$GITHUB_OUTPUT"
+          elif [ -f "YUBARAJ-OFFICE/package.json" ]; then
+            echo "app_dir=YUBARAJ-OFFICE" >> "$GITHUB_OUTPUT"
+          else
+            echo "ERROR: package.json not found!"
+            exit 1
+          fi
+
+      # 3. Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
+          cache-dependency-path: ${{ steps.locate.outputs.app_dir }}/package.json
 
-      - name: Setup Java 21
+      # 4. Setup Java 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '17'
 
+      # 5. Setup Android SDK
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
 
+      # 6. Check Environment
+      - name: Check Build Environment
+        run: |
+          node --version
+          npm --version
+          java -version
+          sdkmanager --version
+
+      # 7. Install Dependencies
       - name: Install Dependencies
+        working-directory: ${{ steps.locate.outputs.app_dir }}
         run: npm install
 
+      # 8. Build Web Application
       - name: Build Web App
+        working-directory: ${{ steps.locate.outputs.app_dir }}
         run: npm run build
 
+      # 9. Add Android Platform
       - name: Add Android Platform
-        run: npx cap add android
+        working-directory: ${{ steps.locate.outputs.app_dir }}
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          else
+            echo "Android platform already exists."
+          fi
 
+      # 10. Sync Capacitor
       - name: Sync Capacitor
+        working-directory: ${{ steps.locate.outputs.app_dir }}
         run: npx cap sync android
 
-      - name: Build APK
+      # 11. Build Debug APK
+      - name: Build Android APK
+        working-directory: ${{ steps.locate.outputs.app_dir }}/android
         run: |
-          cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew --no-daemon assembleDebug
 
+      # 12. Prepare APK
       - name: Prepare APK
+        working-directory: ${{ steps.locate.outputs.app_dir }}
         run: |
           mkdir -p release
+
           cp android/app/build/outputs/apk/debug/app-debug.apk \
           release/YUBARAJ-OFFICE-${{ github.run_number }}.apk
 
-      - name: Publish GitHub Release
+          ls -lh release/
+
+      # 13. Upload APK Artifact
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: YUBARAJ-OFFICE-APK
+          path: ${{ steps.locate.outputs.app_dir }}/release/*.apk
+          retention-days: 30
+
+      # 14. Publish GitHub Release
+      - name: Publish APK Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_id }}-${{ github.run_attempt }}
+          tag_name: YUBARAJ-OFFICE-${{ github.run_number }}
           name: YUBARAJ OFFICE v${{ github.run_number }}
           body: |
-            YUBARAJ OFFICE Android APK
-            Build: ${{ github.run_number }}
-          files: release/YUBARAJ-OFFICE-${{ github.run_number }}.apk
+            YUBARAJ OFFICE Android Application
+
+            Build Number: ${{ github.run_number }}
+            Commit: ${{ github.sha }}
+
+            Automatically generated Android APK.
+          files: ${{ steps.locate.outputs.app_dir }}/release/*.apk
           draft: false
           prerelease: false
           fail_on_unmatched_files: true
