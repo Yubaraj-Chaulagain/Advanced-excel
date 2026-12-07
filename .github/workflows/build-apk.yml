@@ -2,6 +2,7 @@ name: Build YUBARAJ OFFICE Android APK
 
 on:
   workflow_dispatch:
+
   push:
     branches:
       - main
@@ -19,6 +20,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+
       - name: Checkout Repository
         uses: actions/checkout@v4
 
@@ -28,8 +30,10 @@ jobs:
         run: |
           if [ -f "package.json" ]; then
             echo "app_dir=." >> "$GITHUB_OUTPUT"
+
           elif [ -f "YUBARAJ-OFFICE/package.json" ]; then
             echo "app_dir=YUBARAJ-OFFICE" >> "$GITHUB_OUTPUT"
+
           else
             echo "ERROR: package.json not found!"
             exit 1
@@ -47,14 +51,13 @@ jobs:
           java-version: '21'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v3
 
       - name: Check Environment
         run: |
           node --version
           npm --version
           java -version
-          sdkmanager --version
 
       - name: Install Dependencies
         working-directory: ${{ steps.locate.outputs.app_dir }}
@@ -67,13 +70,17 @@ jobs:
       - name: Verify Web Build
         working-directory: ${{ steps.locate.outputs.app_dir }}
         run: |
-          test -d dist
-          test -f dist/index.html
+          if [ ! -f "dist/index.html" ]; then
+            echo "ERROR: Web build failed!"
+            exit 1
+          fi
+
+          echo "Web build successful."
 
       - name: Add Android Platform
         working-directory: ${{ steps.locate.outputs.app_dir }}
         run: |
-          if [ ! -d android ]; then
+          if [ ! -d "android" ]; then
             npx cap add android
           else
             echo "Android platform already exists."
@@ -83,32 +90,35 @@ jobs:
         working-directory: ${{ steps.locate.outputs.app_dir }}
         run: npx cap sync android
 
-      - name: Build APK
+      - name: Build Android APK
         working-directory: ${{ steps.locate.outputs.app_dir }}/android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Verify APK
+        working-directory: ${{ steps.locate.outputs.app_dir }}
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+
+          if [ ! -f "$APK" ]; then
+            echo "ERROR: APK file not found!"
+            exit 1
+          fi
+
+          ls -lh "$APK"
 
       - name: Prepare APK
         working-directory: ${{ steps.locate.outputs.app_dir }}
         run: |
           mkdir -p release
+
           cp android/app/build/outputs/apk/debug/app-debug.apk \
           release/YUBARAJ-OFFICE-${{ github.run_number }}.apk
+
           ls -lh release/
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: YUBARAJ-OFFICE-APK
-          path: ${{ steps.locate.outputs.app_dir }}/release/*.apk
-          retention-days: 30
-          if-no-files-found: error
-
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: YUBARAJ-OFFICE-${{ github.run_number }}
-          name: YUBARAJ OFFICE v${{ github.run_number }}
-          body: |
-           
+          name: YUBARAJ-OFFICE-APK-${{
