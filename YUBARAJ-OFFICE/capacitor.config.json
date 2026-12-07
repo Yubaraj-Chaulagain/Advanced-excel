@@ -1,0 +1,8 @@
+{
+  "appId": "com.yubaraj.office",
+  "appName": "YUBARAJ OFFICE",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

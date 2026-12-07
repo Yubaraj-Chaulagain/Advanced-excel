@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#123b68">
+  <meta name="description" content="YUBARAJ OFFICE — spreadsheet, forms, database and business management">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>YUBARAJ OFFICE</title>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar"><div class="brand">YUBARAJ <b>OFFICE</b></div><span id="connection">Checking…</span></header>
+    <main>
+      <section class="hero"><div><p class="eyebrow">OFFICE MANAGEMENT PLATFORM</p><h1>One place for your work.</h1><p>Spreadsheet · Forms · Database · Finance · Business · Cooperative</p></div></section>
+      <section class="auth card">
+        <h2>Sign in</h2>
+        <label>Email<input id="email" type="email" autocomplete="username" placeholder="name@example.com"></label>
+        <label>Password<input id="password" type="password" autocomplete="current-password" placeholder="Password"></label>
+        <div class="actions"><button id="signIn">Sign in</button><button class="secondary" id="signUp">Create account</button></div>
+        <p id="authMessage" class="message">Add Supabase settings to connect your account.</p>
+      </section>
+      <section id="workspace" class="hidden">
+        <div class="welcome"><div><h2 id="welcomeTitle">Workspace</h2><p id="userEmail"></p></div><button class="secondary" id="signOut">Sign out</button></div>
+        <div class="grid">
+          <article class="tile"><span>▦</span><h3>Spreadsheet</h3><p>Workbook and sheet module — planned</p></article>
+          <article class="tile"><span>▤</span><h3>Form Builder</h3><p>Drag-and-drop forms — planned</p></article>
+          <article class="tile"><span>▣</span><h3>Database</h3><p>Tables and records — planned</p></article>
+          <article class="tile"><span>₨</span><h3>Finance</h3><p>Savings, transfers and loans — planned</p></article>
+          <article class="tile"><span>▥</span><h3>Business & Stock</h3><p>Products, purchases and sales — planned</p></article>
+          <article class="tile"><span>♙</span><h3>Members & Staff</h3><p>Role and approval workflows — planned</p></article>
+        </div>
+        <section class="card photo-card"><h3>Profile photo (ImgBB)</h3><input id="photo" type="file" accept="image/*"><button id="uploadPhoto">Upload photo</button><p id="photoMessage" class="message">Photo uploads use a protected Supabase Edge Function.</p><img id="profilePhoto" alt="Profile photo" class="avatar hidden"></section>
+      </section>
+      <section class="card note"><b>Offline mode:</b> this starter caches the app shell. Account and database actions require an internet connection. Offline data-entry queue is a foundation only; financial offline writes are disabled until conflict-safe ledger sync is implemented.</section>
+    </main>
+    <footer>YUBARAJ OFFICE · Hybrid Starter · v0.1.0</footer>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body></html>
